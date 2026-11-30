@@ -19,7 +19,7 @@ function levelStats(level) {
 function render() {
   const stats = levelStats(selectedLevel);
   const allDone = progress.completed.length;
-  $("learning-xp").textContent = `${allDone * 10} XP`;
+  $("learning-xp").textContent = `${allDone * 10} puntos`;
   $("learning-done").textContent = allDone;
   $("learning-percent").textContent = `${stats.percent}%`;
   $("route-title").textContent = `Ruta ${selectedLevel}`;
