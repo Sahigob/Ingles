@@ -21,13 +21,14 @@ let selectedLevel = "B1", selectedUnit = 0, activeLesson = null;
 let activityAnswers = {};
 
 function showView(id) {
-  ["welcome-view", "academy-view", "course-view"].forEach(v => $(v)?.classList.toggle("hidden", v !== id));
+  ["welcome-view", "academy-view", "course-view", "learning-home"].forEach(v => $(v)?.classList.toggle("hidden", v !== id));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function updateProgress() {
   if ($("progress-count")) $("progress-count").textContent = progress.completed.length;
   if ($("progress-summary")) $("progress-summary").textContent = `Has completado ${progress.completed.length} actividades.`;
+  window.dispatchEvent(new CustomEvent("ea-progress-updated", { detail: { progress } }));
 }
 
 function showLoginDialog(message = "") {
@@ -216,6 +217,6 @@ $("auth-form").addEventListener("submit",async e=>{e.preventDefault();if(!auth){
 try{
   const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
   $("auth-message").textContent="Comprobando tu sesión...";$("auth-dialog").showModal();
-  onAuthStateChanged(auth,async user=>{const old=currentUser?.uid;currentUser=user;$("auth-button").textContent=user?"Salir":"Acceder";if(user){if($("auth-dialog").open)$("auth-dialog").close();await loadProgress();}else{progress={completed:[],writing:{}};updateProgress();showView("welcome-view");showLoginDialog(old?"Has cerrado sesión. Identifícate para continuar.":"Inicia sesión para acceder a la academia.");}});
+  onAuthStateChanged(auth,async user=>{const old=currentUser?.uid;currentUser=user;$("auth-button").textContent=user?"Salir":"Acceder";if(user){if($("auth-dialog").open)$("auth-dialog").close();window.dispatchEvent(new CustomEvent("ea-user-ready",{detail:{user}}));await loadProgress();showView("learning-home");}else{progress={completed:[],writing:{}};updateProgress();window.dispatchEvent(new CustomEvent("ea-user-ready",{detail:{user:null}}));showView("welcome-view");showLoginDialog(old?"Has cerrado sesión. Identifícate para continuar.":"Inicia sesión para acceder a la academia.");}});
 }catch(e){console.error(e);showLoginDialog("No se pudo conectar con Firebase. Comprueba la configuración.");}
 updateProgress();
